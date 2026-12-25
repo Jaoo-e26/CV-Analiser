@@ -1,57 +1,67 @@
 # AI Resume Analyzer
 
-An AI-powered web app that reviews resumes and gives structured, actionable feedback — built as a hands-on portfolio project to practice integrating a modern React frontend with a generative AI API.
+An AI-powered web application that analyzes resumes and provides structured, actionable feedback. Built with React and the Google Gemini API as a portfolio project focused on frontend development and AI integration.
 
-Upload a resume (PDF or plain text), optionally paste a job description, and get an instant breakdown of strengths, gaps, ATS keywords, and concrete suggestions for improvement.
+Upload a resume as a PDF or paste its text, optionally add a job description, and receive feedback about strengths, improvement areas, relevant keywords, and potential ATS alignment.
 
-**[Live demo](#)** · **[Report a bug](#)**
+<p align="center">
+  <a href="https://cvanalyzer-gray.vercel.app/"><strong>🚀 Try the live demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Jaoo-e26/CV-Analiser"><strong>View source code</strong></a>
+</p>
 
 ---
 
 ## Features
 
-- **PDF or plain text input** — extracts resume text directly in the browser using `pdf.js`, no backend required
-- **Job description comparison** — optionally paste a target job posting to get a tailored match analysis
-- **Structured AI feedback** — strengths, gaps, ATS keyword suggestions, and rewrite tips, generated via the Gemini API
-- **Markdown-rendered results** — AI responses are parsed and displayed with proper formatting, not raw text
-- **Responsive, distinctive UI** — custom dark theme with editorial typography, built without a component library
+- **PDF and text input:** upload a PDF or paste resume content manually.
+- **Browser-based PDF extraction:** extracts text from PDF files using pdf.js; no application backend is required.
+- **Job description comparison:** optionally provide a job posting for a more targeted analysis.
+- **AI-generated feedback:** uses the Gemini API to identify strengths, gaps, relevant keywords, and improvement suggestions.
+- **ATS-oriented suggestions:** highlights keywords that may be relevant to applicant tracking systems.
+- **Formatted results:** renders the AI response as Markdown for easier reading.
+- **Responsive interface:** custom dark visual theme designed for different screen sizes.
 
 ## Tech Stack
 
-| Layer | Technology |
+| Area | Technology |
 |---|---|
-| Frontend | React + Vite |
-| AI | Google Gemini API (`gemini-2.5-flash`) |
-| PDF parsing | pdf.js |
+| Frontend | React, Vite, JavaScript |
+| Generative AI | Google Gemini API (`gemini-2.5-flash`) |
+| PDF processing | pdf.js |
 | Markdown rendering | react-markdown |
-| Styling | Plain CSS (custom design system) |
+| Styling | Custom CSS |
 | Deployment | Vercel |
 
 ## How It Works
 
-1. The user pastes resume text or uploads a PDF, which is parsed client-side into plain text
-2. An optional job description can be added for a comparative analysis
-3. The app sends a structured prompt to the Gemini API, requesting a breakdown of strengths, gaps, keywords, and suggestions
-4. The response is rendered as formatted Markdown inside the results panel
+1. The user uploads a PDF or pastes resume text.
+2. When a PDF is uploaded, pdf.js extracts its text directly in the browser.
+3. The user can optionally paste a job description to provide context.
+4. The application sends the input to the Gemini API with a structured analysis prompt.
+5. The generated feedback is displayed in a formatted results panel.
 
-## Getting Started
+## Run Locally
 
 ### Prerequisites
 
-- Node.js 18+
-- A free [Gemini API key](https://aistudio.google.com/apikey)
+- Node.js 18 or later.
+- npm.
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
 
 ### Installation
 
+Clone the repository and install its dependencies:
+
 ```bash
-git clone https://github.com/Jaoo-e26/Analiser.git
-cd Analiser
+git clone https://github.com/Jaoo-e26/CV-Analiser.git
+cd CV-Analiser
 npm install
 ```
 
 Create a `.env` file in the project root:
 
-```
+```env
 VITE_GEMINI_API_KEY=your_api_key_here
 ```
 
@@ -61,45 +71,48 @@ Start the development server:
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`.
+Open the local URL shown by Vite (typically `http://localhost:5173`).
 
 ## Deployment
 
-This project is deployed on [Vercel]([https://vercel.com](https://cvanalyzer-gray.vercel.app/)). To deploy your own instance:
+The application is deployed on [Vercel](https://vercel.com/).
 
-1. Push the repository to GitHub
-2. Import the project into Vercel
-3. Add `VITE_GEMINI_API_KEY` as an environment variable in the project settings
-4. Deploy
+To deploy your own instance:
+
+1. Import the repository into Vercel.
+2. Configure the `VITE_GEMINI_API_KEY` environment variable in the project settings.
+3. Deploy the application.
 
 ## Project Structure
 
-```
+```text
 src/
 ├── components/
-│   └── ResumeForm.jsx      # Form for text/PDF input and job description
+│   └── ResumeForm.jsx       # Resume and job description input
 ├── services/
-│   ├── analyzeResume.js    # Gemini API integration
-│   └── extractPdfText.js   # Client-side PDF text extraction
-├── App.jsx                 # Main app logic and state
-└── App.css                 # Design system and styling
+│   ├── analyzeResume.js     # Gemini API integration
+│   └── extractPdfText.js    # Client-side PDF text extraction
+├── App.jsx                  # Main application logic and state
+└── App.css                  # Application styles
 ```
 
-## Security Notes
+## Security Considerations
 
-This is a portfolio/learning project. The Gemini API key is used directly from the client, which is acceptable for a personal demo but **not recommended for production**, since the key is exposed in network requests. A production version should proxy requests through a lightweight backend to keep the key server-side.
+This is a portfolio and learning project. The Gemini API key is configured in the frontend through a Vite environment variable. **Frontend environment variables prefixed with `VITE_` are included in the client bundle and must not be treated as secrets.**
 
-## Roadmap
+For a production application, route Gemini API requests through a backend service and keep the API key on the server. Configure API key restrictions and usage limits in Google AI Studio.
 
-- [ ] Backend proxy to secure the API key
-- [ ] Analysis history (saved locally)
-- [ ] Support for `.docx` resume uploads
-- [ ] Export analysis as PDF
+## Future Improvements
 
-## License
+- [ ] Add a backend proxy to protect the API key.
+- [ ] Save analysis history.
+- [ ] Support DOCX resume uploads.
+- [ ] Export analysis results as PDF.
 
-This project is open source and available under the [MIT License](LICENSE).
+## Author
 
----
+Developed by **João Emanuel** as a portfolio project.
 
-Built by [João](https://github.com/Jaoo-e26) as a portfolio project to practice React and AI API integration.
+- [GitHub profile](https://github.com/Jaoo-e26)
+- [Project repository](https://github.com/Jaoo-e26/CV-Analiser)
+- [Live application](https://cvanalyzer-gray.vercel.app/)

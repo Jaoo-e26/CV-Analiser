@@ -34,17 +34,20 @@ export function validateAnalysisInput(body) {
   return { resumeText, jobText };
 }
 
+export function buildPrompt({ resumeText, jobText }) {
+  return `${SYSTEM_PROMPT}\n\nCurrículo:\n${resumeText}${jobText ? `\n\nDescrição da vaga:\n${jobText}` : ''}`;
+}
+
 export async function handleAnalyzeRequest(body, apiKey, clientFactory = (key) => new GoogleGenAI({ apiKey: key })) {
   const validation = validateAnalysisInput(body);
   if (validation.error) return { status: 400, data: { error: validation.error } };
   if (!apiKey) return { status: 500, data: { error: 'GEMINI_API_KEY não está configurada no servidor.' } };
 
-  const prompt = `${SYSTEM_PROMPT}\n\nCurrículo:\n${validation.resumeText}${validation.jobText ? `\n\nDescrição da vaga:\n${validation.jobText}` : ''}`;
   try {
     const client = clientFactory(apiKey);
     const response = await client.models.generateContent({
       model: 'gemini-3.5-flash-lite',
-      contents: prompt,
+      contents: buildPrompt(validation),
       config: { temperature: 0.4, maxOutputTokens: 2048 },
     });
     const analysis = response.text?.trim();

@@ -28,10 +28,7 @@ export function validateAnalysisInput(body) {
   const resumeText = typeof body?.resumeText === 'string' ? body.resumeText.trim() : '';
   const jobText = typeof body?.jobText === 'string' ? body.jobText.trim() : '';
 
-  if (resumeText.length < 40) {
-    return { error: 'Envie um currículo com pelo menos 40 caracteres.' };
-  }
-
+  if (resumeText.length < 40) return { error: 'Envie um currículo com pelo menos 40 caracteres.' };
   if (resumeText.length > MAX_INPUT_LENGTH || jobText.length > MAX_INPUT_LENGTH) {
     return { error: `O texto deve ter no máximo ${MAX_INPUT_LENGTH} caracteres.` };
   }
@@ -40,11 +37,9 @@ export function validateAnalysisInput(body) {
 }
 
 export function buildPrompt({ resumeText, jobText }) {
-  if (jobText) {
-    return `${SYSTEM_PROMPT}\n\nCurrículo:\n${resumeText}\n\nDescrição da vaga:\n${jobText}`;
-  }
-
-  return `${SYSTEM_PROMPT}\n\nCurrículo:\n${resumeText}`;
+  return jobText
+    ? `${SYSTEM_PROMPT}\n\nCurrículo:\n${resumeText}\n\nDescrição da vaga:\n${jobText}`
+    : `${SYSTEM_PROMPT}\n\nCurrículo:\n${resumeText}`;
 }
 
 export async function callGemini(prompt, apiKey, fetchImpl = fetch) {
@@ -56,22 +51,15 @@ export async function callGemini(prompt, apiKey, fetchImpl = fetch) {
     `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 2048,
-        },
+        generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
       }),
     }
   );
 
   const data = await response.json().catch(() => ({}));
-
   if (!response.ok) {
     const mappings = {
       400: 'A solicitação de análise é inválida.',
@@ -80,27 +68,16 @@ export async function callGemini(prompt, apiKey, fetchImpl = fetch) {
       429: 'O limite de uso da API Gemini foi atingido. Tente novamente em alguns segundos.',
       503: 'O serviço de IA está temporariamente sobrecarregado. Tente novamente em alguns segundos.',
     };
-    return {
-      status: response.status,
-      data: { error: mappings[response.status] || `Falha na API Gemini: ${response.status}` },
-    };
+    return { status: response.status, data: { error: mappings[response.status] || `Falha na API Gemini: ${response.status}` } };
   }
 
   const text = data?.candidates?.[0]?.content?.parts?.map((part) => part.text).filter(Boolean).join('')?.trim();
-
-  if (!text) {
-    return { status: 502, data: { error: 'A IA respondeu sem conteúdo utilizável. Tente novamente.' } };
-  }
-
+  if (!text) return { status: 502, data: { error: 'A IA respondeu sem conteúdo utilizável. Tente novamente.' } };
   return { status: 200, data: { analysis: text } };
 }
 
 export async function handleAnalyzeRequest(body, apiKey, fetchImpl = fetch) {
   const validation = validateAnalysisInput(body);
-  if (validation.error) {
-    return { status: 400, data: { error: validation.error } };
-  }
-
-  const prompt = buildPrompt(validation);
-  return callGemini(prompt, apiKey, fetchImpl);
+  if (validation.error) return { status: 400, data: { error: validation.error } };
+  return callGemini(buildPrompt(validation), apiKey, fetchImpl);
 }

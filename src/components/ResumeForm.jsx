@@ -82,7 +82,7 @@ function ResumeForm({ onAnalyze, loading = false, disabled = false }) {
           aria-describedby="pdf-help"
         />
         <p id="pdf-help" className="field-help">PDF de até 10 MB. Se o PDF for escaneado, cole o texto manualmente.</p>
-        {filename ? (
+        {fileName ? (
           <div className="file-status">
             <span>{fileName}</span>
             <button type="button" className="link-button" onClick={clearFile} disabled={isBusy}>

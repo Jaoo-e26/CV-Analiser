@@ -1,21 +1,27 @@
 # AI Resume Analyzer
 
-An AI-powered web application that analyzes resumes and provides structured, actionable feedback. Built with React and the Google Gemini API as a portfolio project focused on frontend development and AI integration.
+Uma aplicação web com IA para analisar currículos e gerar feedback estruturado e acionável. Construída com React e Google Gemini API, como projeto de portfólio focado em frontend e integração com IA.
 
-Upload a resume as a PDF or paste its text, optionally add a job description, and receive feedback about strengths, improvement areas, relevant keywords, and potential ATS alignment.
+Envie o currículo em PDF ou cole o texto, opcionalmente adicione a descrição de uma vaga e receba uma análise com pontos fortes, lacunas, palavras-chave para ATS e sugestões de melhoria.
 
-<p align="center">
-  <a href="https://cvanalyzer-gray.vercel.app/"><strong>🚀 Try the live demo</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/Jaoo-e26/CV-Analiser"><strong>View source code</strong></a>
-</p>
+---
+
+## Melhorias implementadas
+
+- **Chave da API protegida no servidor:** a chamada ao Gemini saiu do navegador. O frontend chama `/api/analyze`, uma função serverless (Vercel) que usa `GEMINI_API_KEY` fora do bundle do cliente.
+- **Erros mais claros:** mensagens específicas para limite de uso, configuração da chave, falha de rede, entrada inválida e resposta vazia.
+- **Experiência de envio mais robusta:** validação de PDF (tipo, tamanho, arquivo vazio, PDF escaneado sem texto), status do arquivo com tamanho, possibilidade de remover o arquivo e mensagens na tela em vez de `alert()`.
+- **Análise estruturada:** prompt fixo gerando seções de resumo, pontos fortes, lacunas/riscos, palavras-chave, sugestões e pontuação de alinhamento (somente quando há vaga), com aviso de que a pontuação é estimativa heurística.
+- **Controles do usuário:** copiar resultado, baixar `.md` e iniciar uma nova análise.
+- **Acessibilidade:** labels com `htmlFor`, estados `aria-live`, `role="alert"`, foco visível, `aria-describedby` e botões com estados claros.
+- **Testes automatizados:** testes em `tests/` usando `node --test` para validação de entrada, prompt, tratamento de erros e validação de PDF.
 
 ---
 
 ## Features
 
 - **PDF and text input:** upload a PDF or paste resume content manually.
-- **Browser-based PDF extraction:** extracts text from PDF files using pdf.js; no application backend is required.
+- **Browser-based PDF extraction:** extracts text from PDF files using pdf.js.
 - **Job description comparison:** optionally provide a job posting for a more targeted analysis.
 - **AI-generated feedback:** uses the Gemini API to identify strengths, gaps, relevant keywords, and improvement suggestions.
 - **ATS-oriented suggestions:** highlights keywords that may be relevant to applicant tracking systems.
@@ -38,8 +44,8 @@ Upload a resume as a PDF or paste its text, optionally add a job description, an
 1. The user uploads a PDF or pastes resume text.
 2. When a PDF is uploaded, pdf.js extracts its text directly in the browser.
 3. The user can optionally paste a job description to provide context.
-4. The application sends the input to the Gemini API with a structured analysis prompt.
-5. The generated feedback is displayed in a formatted results panel.
+4. The browser sends the input to `/api/analyze`.
+5. The serverless function calls the Gemini API and returns the structured analysis, displayed as Markdown.
 
 ## Run Locally
 
@@ -51,60 +57,68 @@ Upload a resume as a PDF or paste its text, optionally add a job description, an
 
 ### Installation
 
-Clone the repository and install its dependencies:
-
 ```bash
 git clone https://github.com/Jaoo-e26/CV-Analiser.git
 cd CV-Analiser
 npm install
 ```
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root with the **server-side** key:
 
 ```env
-VITE_GEMINI_API_KEY=your_api_key_here
+GEMINI_API_KEY=your_api_key_here
 ```
 
-Start the development server:
+Para rodar o serverless localmente com a mesma experiência da Vercel:
 
 ```bash
-npm run dev
+npm install -g vercel
+vercel dev
 ```
 
-Open the local URL shown by Vite (typically `http://localhost:5173`).
+Ou rode apenas o frontend com `npm run dev`; nesse caso a rota `/api/analyze` precisa estar servida por `vercel dev` ou pelo deploy na Vercel.
+
+Run tests:
+
+```bash
+npm test
+```
 
 ## Deployment
 
-The application is deployed on [Vercel](https://vercel.com/).
+Ao fazer deploy na Vercel:
 
-To deploy your own instance:
-
-1. Import the repository into Vercel.
-2. Configure the `VITE_GEMINI_API_KEY` environment variable in the project settings.
-3. Deploy the application.
+1. Importe o repositório.
+2. Configure `GEMINI_API_KEY` nas variáveis de ambiente do projeto.
+3. Remova a variável antiga `VITE_GEMINI_API_KEY` para não deixar a chave exposta no frontend.
+4. Deploy.
 
 ## Project Structure
 
 ```text
+api/
+├── _analyzer.js             # Lógica reutilizável da análise e chamada ao Gemini
+└── analyze.js               # Função serverless POST /api/analyze
 src/
 ├── components/
 │   └── ResumeForm.jsx       # Resume and job description input
 ├── services/
-│   ├── analyzeResume.js     # Gemini API integration
-│   └── extractPdfText.js    # Client-side PDF text extraction
+│   ├── analyzeResume.js     # Chama o endpoint /api/analyze
+│   ├── extractPdfText.js    # Client-side PDF text extraction
+│   └── validatePdfFile.js   # Validação de PDF no cliente
 ├── App.jsx                  # Main application logic and state
 └── App.css                  # Application styles
+tests/
+├── analyzer.test.js         # Testes da validação, prompt e erros do servidor
+└── validatePdfFile.test.js  # Testes de validação de PDF
 ```
 
 ## Security Considerations
 
-This is a portfolio and learning project. The Gemini API key is configured in the frontend through a Vite environment variable. **Frontend environment variables prefixed with `VITE_` are included in the client bundle and must not be treated as secrets.**
-
-For a production application, route Gemini API requests through a backend service and keep the API key on the server. Configure API key restrictions and usage limits in Google AI Studio.
+A chave da API Gemini fica somente no servidor (`GEMINI_API_KEY`). O frontend nunca recebe a chave. Configure restrições e limites de uso em Google AI Studio e na Vercel. Se você já publicou uma chave com prefixo `VITE_`, revogue-a e gere outra.
 
 ## Future Improvements
 
-- [ ] Add a backend proxy to protect the API key.
 - [ ] Save analysis history.
 - [ ] Support DOCX resume uploads.
 - [ ] Export analysis results as PDF.

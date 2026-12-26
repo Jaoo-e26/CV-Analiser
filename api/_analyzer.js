@@ -1,4 +1,4 @@
-const MODEL = 'gemini-2.5-flash';
+const MODEL = 'gemini-3.5-flash-lite';
 const MAX_INPUT_LENGTH = 20000;
 
 export const SYSTEM_PROMPT = `Você é um analista de currículos.
